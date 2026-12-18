@@ -35,7 +35,7 @@ RUN update-ca-certificates 2>/dev/null || true
 ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
 ENV REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
 
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
+COPY --from=ghcr.io/astral-sh/uv@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f /uv /uvx /usr/local/bin/
 
 ENV UV_PYTHON_INSTALL_DIR=/opt/portfolioos-python \
     UV_PYTHON_PREFERENCE=only-managed \
@@ -43,11 +43,11 @@ ENV UV_PYTHON_INSTALL_DIR=/opt/portfolioos-python \
 
 WORKDIR /app/python
 COPY python/pyproject.toml python/uv.lock python/.python-version python/README.md ./
-RUN uv sync --frozen --no-dev --native-tls
+RUN uv sync --frozen --no-dev --system-certs
 
 WORKDIR /app/agents
 COPY agents/pyproject.toml agents/uv.lock ./
-RUN uv sync --frozen --no-dev --native-tls
+RUN uv sync --frozen --no-dev --system-certs
 
 # ---------------------------------------------------------------------------
 # Stage 2: Install Node dependencies
@@ -143,7 +143,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Install uv (Python package manager)
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
+COPY --from=ghcr.io/astral-sh/uv@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f /uv /uvx /usr/local/bin/
 
 # Enable pnpm
 ENV NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt
